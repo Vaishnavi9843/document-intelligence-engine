@@ -299,6 +299,4 @@ This is an honest list of where the current version falls short.
 - [Pillow](https://python-pillow.org/) for the visualisation overlay
 - The sample invoice is a fictional specimen document made for testing (CC0).
 
-## Author
 
-Built by [Vaishnavi](https://github.com/Vaishnavi9843) as a final-year project.
