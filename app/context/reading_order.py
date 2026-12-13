@@ -4,6 +4,8 @@ class ReadingOrder:
         return sorted(
             regions,
             key=lambda region: (
+                # leftover "unassigned" text always goes last
+                region["type"] == "unassigned",
                 region["bbox"][1],
                 region["bbox"][0]
             )
