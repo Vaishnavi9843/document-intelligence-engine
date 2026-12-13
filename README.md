@@ -86,8 +86,10 @@ document-intelligence-engine/
 ├── tests/                       # pytest unit tests
 ├── run_pipeline.py              # command-line entry point
 ├── visualize.py                 # draws layout regions on a page image
+├── streamlit_app.py             # web demo (Streamlit)
 ├── requirements.txt
-└── requirements-dev.txt
+├── requirements-dev.txt
+└── requirements-ui.txt
 ```
 
 ## Installation
@@ -154,6 +156,40 @@ result = pipeline.process("data/input/sample-scanned-invoice.pdf")
 for context in result["pages"][0]["contexts"]:
     print(context["type"], "→", context["text"][:60])
 ```
+
+## Sample documents
+
+| File | Type | What it shows |
+|---|---|---|
+| `data/input/sample.pdf` | Digital, 1 page | Native text layer is used; no OCR needed. |
+| `data/input/sample-scanned-invoice.pdf` | Scanned, 1 page | Image cleanup, OCR and layout detection. |
+| `data/input/sample-multipage-invoice.pdf` | Digital, 3 pages | A 54-line invoice whose table continues across pages with a repeated header; the totals are on the last page. |
+
+All three are synthetic, fictional documents made for testing. The multi-page invoice is internally consistent (subtotal ₹227,515.00 + 18% GST ₹40,952.70 = total ₹268,467.70), so you can check the extracted text against known values.
+
+## Web demo (Streamlit)
+
+An interactive demo lets you pick a sample (or upload a PDF), run the pipeline and explore the result without touching the command line.
+
+```bash
+pip install -r requirements-ui.txt
+streamlit run streamlit_app.py
+```
+
+The app opens at <http://localhost:8501>.
+
+1. Choose a sample or upload a PDF in the sidebar, pick a render resolution, and click **Analyze document**.
+2. **Overview:** document type, page count, word and region counts, and a per-page summary.
+3. **Layout:** the page with every detected region outlined and labelled; optionally show word boxes; download the overlay as a PNG.
+4. **Structured text:** regions in reading order, filterable by page and region type.
+5. **JSON:** the full result, with a download button.
+
+Notes:
+
+- The first analysis downloads the OCR and layout models, so it can take a few minutes. Later runs reuse the loaded models.
+- Lower resolutions (150 or 200 DPI) are faster; 300 DPI matches the command-line default.
+- The demo writes its page images and JSON to your system temp folder, so it never modifies files in the repository.
+- The UI is covered by automated tests that run it against a stand-in pipeline (`tests/test_streamlit_app.py`).
 
 ## Output format
 
@@ -252,7 +288,7 @@ This is an honest list of where the current version falls short.
 - [ ] Multi-language OCR selection
 - [ ] Image input (PNG/JPG) and batch reporting
 - [ ] Evaluation set with accuracy and speed metrics
-- [ ] Web UI for upload and visual review (e.g. Streamlit)
+- [x] Web UI for upload and visual review (Streamlit)
 
 ## Tech stack and acknowledgements
 
