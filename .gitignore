@@ -1,1 +1,22 @@
-.venv
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated pipeline artefacts (re-created by run_pipeline.py)
+data/pages/
+data/preprocessed/
+data/output/*
+!data/output/sample-scanned-invoice.json
+*_overlay.png
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

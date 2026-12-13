@@ -12,10 +12,12 @@ from app.context.context_builder import ContextBuilder
 
 class DocumentPipeline:
 
-    def __init__(self):
+    def __init__(self, dpi: int = 300, data_dir: str = "data"):
+
+        self.data_dir = Path(data_dir)
 
         # Stage 1
-        self.pdf_loader = PDFLoader(dpi=300)
+        self.pdf_loader = PDFLoader(dpi=dpi)
         self.detector = DocumentDetector()
         self.preprocessor = ImagePreprocessor()
         self.ocr = PaddleOCREngine()
@@ -38,9 +40,11 @@ class DocumentPipeline:
         # DIRECTORIES
         # --------------------------------------------------
 
-        pages_dir = Path("data/pages")
-        processed_dir = Path("data/preprocessed")
-        output_dir = Path("data/output")
+        # Intermediate images are stored per document so that
+        # processing a second file never overwrites the first.
+        pages_dir = self.data_dir / "pages" / pdf_path.stem
+        processed_dir = self.data_dir / "preprocessed" / pdf_path.stem
+        output_dir = self.data_dir / "output"
 
         pages_dir.mkdir(
             parents=True,
@@ -118,7 +122,7 @@ class DocumentPipeline:
 
             page_number = page["page_number"]
 
-            original_image = page["image_path"]
+            original_image = Path(page["image_path"]).as_posix()
 
             native_text = native_pages[
                 page_number - 1
@@ -215,7 +219,7 @@ class DocumentPipeline:
 
                 page_result[
                     "processed_image"
-                ] = str(processed_image)
+                ] = processed_image.as_posix()
 
                 page_result[
                     "processing_method"
@@ -323,7 +327,7 @@ class DocumentPipeline:
 
         output_file = (
             output_dir
-            / f"{pdf_path.stem}_stage2.json"
+            / f"{pdf_path.stem}.json"
         )
 
         with open(

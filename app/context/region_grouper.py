@@ -59,7 +59,65 @@ class RegionGrouper:
                 "ocr_elements": matched_ocr
             })
 
+        # Words that fall outside every detected layout region would
+        # otherwise be silently dropped. Keep them in an explicit
+        # "unassigned" region so no extracted text is lost.
+        unassigned = self._unassigned_elements(
+            ocr_elements,
+            grouped_regions
+        )
+
+        if unassigned:
+            page = ocr_elements[0].get("page", 1)
+            grouped_regions.append(
+                self._build_unassigned_region(unassigned, page)
+            )
+
         return grouped_regions
+
+    @staticmethod
+    def _unassigned_elements(
+        ocr_elements: list[dict],
+        grouped_regions: list[dict]
+    ) -> list[dict]:
+
+        assigned = {
+            (element["text"], tuple(element["bbox"]))
+            for region in grouped_regions
+            for element in region["ocr_elements"]
+        }
+
+        return [
+            {
+                "text": ocr["text"],
+                "confidence": ocr["confidence"],
+                "bbox": ocr["bbox"],
+                "overlap_ratio": 0.0
+            }
+            for ocr in ocr_elements
+            if (ocr["text"], tuple(ocr["bbox"])) not in assigned
+        ]
+
+    @staticmethod
+    def _build_unassigned_region(
+        elements: list[dict],
+        page: int
+    ) -> dict:
+
+        boxes = [element["bbox"] for element in elements]
+
+        return {
+            "page": page,
+            "type": "unassigned",
+            "confidence": 0.0,
+            "bbox": [
+                min(box[0] for box in boxes),
+                min(box[1] for box in boxes),
+                max(box[2] for box in boxes),
+                max(box[3] for box in boxes)
+            ],
+            "ocr_elements": elements
+        }
 
     @staticmethod
     def _area(bbox: list[int]) -> int:
